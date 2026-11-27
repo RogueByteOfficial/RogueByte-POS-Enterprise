@@ -1,0 +1,6 @@
+{
+  "name": "RogueByte POS",
+  "description": "Enterprise-grade multi-tenant Point of Sale, inventory ledger, purchasing, and retail operations suite by Roguebyte sido.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

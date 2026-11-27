@@ -1,0 +1,525 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and active workspace tenant reference",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 254 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "activeTenantId": { "type": "string", "maxLength": 128 },
+        "tenantIds": { "type": "array" },
+        "preferredLanguage": { "type": "string", "enum": ["en", "ar", "th"] },
+        "preferredTheme": { "type": "string", "enum": ["light", "dark"] },
+        "twoFactorEnabled": { "type": "boolean" },
+        "lastLoginAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "preferredLanguage", "preferredTheme", "createdAt", "updatedAt"]
+    },
+    "Tenant": {
+      "title": "Tenant",
+      "description": "Independent commercial company workspace",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "companyName": { "type": "string", "maxLength": 160 },
+        "legalName": { "type": "string", "maxLength": 200 },
+        "taxNumber": { "type": "string", "maxLength": 80 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 254 },
+        "address": { "type": "string", "maxLength": 300 },
+        "primaryCurrency": { "type": "string", "enum": ["OMR", "DZD", "USD", "THB"] },
+        "currencyPosition": { "type": "string", "enum": ["before", "after"] },
+        "thousandsSeparator": { "type": "string", "maxLength": 4 },
+        "decimalSeparator": { "type": "string", "maxLength": 4 },
+        "allowNegativeInventory": { "type": "boolean" },
+        "defaultTaxRate": { "type": "string", "maxLength": 16 },
+        "licenseStatus": { "type": "string", "enum": ["active", "trial", "suspended"] },
+        "licensePlan": { "type": "string", "enum": ["starter", "professional", "enterprise"] },
+        "invoicePrefix": { "type": "string", "maxLength": 16 },
+        "nextInvoiceSeq": { "type": "number" },
+        "invoicePaperSize": { "type": "string", "enum": ["A4", "A5", "80mm", "58mm"] },
+        "invoiceTitle": { "type": "string", "maxLength": 120 },
+        "invoiceFooter": { "type": "string", "maxLength": 400 },
+        "receiptHeader": { "type": "string", "maxLength": 400 },
+        "receiptFooter": { "type": "string", "maxLength": 400 },
+        "termsAndConditions": { "type": "string", "maxLength": 1000 },
+        "dateFormat": { "type": "string", "maxLength": 32 },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "companyName", "primaryCurrency", "allowNegativeInventory", "licenseStatus", "createdAt", "updatedAt"]
+    },
+    "TenantMember": {
+      "title": "TenantMember",
+      "description": "Employee user account and RBAC permissions scoped to a company tenant",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "tenantId": { "type": "string", "maxLength": 128 },
+        "employeeCode": { "type": "string", "maxLength": 40 },
+        "name": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 254 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "jobTitle": { "type": "string", "maxLength": 80 },
+        "role": { "type": "string", "enum": ["super_admin", "company_owner", "general_manager", "branch_manager", "cashier", "inventory_manager", "accountant", "sales_manager", "auditor", "custom"] },
+        "permissions": { "type": "array" },
+        "branchIds": { "type": "array" },
+        "warehouseIds": { "type": "array" },
+        "salaryAmount": { "type": "string", "maxLength": 24 },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "tenantId", "name", "email", "role", "permissions", "branchIds", "status", "createdAt", "updatedAt"]
+    },
+    "Branch": {
+      "title": "Branch",
+      "description": "Physical store or operating branch inside a tenant",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "tenantId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "code": { "type": "string", "maxLength": 32 },
+        "address": { "type": "string", "maxLength": 300 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 254 },
+        "managerName": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tenantId", "name", "code", "status", "createdAt"]
+    },
+    "Warehouse": {
+      "title": "Warehouse",
+      "description": "Inventory storage location linked to a branch",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "tenantId": { "type": "string", "maxLength": 128 },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "code": { "type": "string", "maxLength": 32 },
+        "isDefault": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tenantId", "branchId", "name", "code", "isDefault", "status", "createdAt"]
+    },
+    "Register": {
+      "title": "Register",
+      "description": "POS cash register terminal",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "tenantId": { "type": "string", "maxLength": 128 },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "warehouseId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 100 },
+        "code": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["open", "closed"] },
+        "activeSessionId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tenantId", "branchId", "warehouseId", "name", "code", "status", "createdAt"]
+    },
+    "RegisterSession": {
+      "title": "RegisterSession",
+      "description": "Cash register shift session with exact decimal cash reconciliation",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "tenantId": { "type": "string", "maxLength": 128 },
+        "registerId": { "type": "string", "maxLength": 128 },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "openedByUid": { "type": "string", "maxLength": 128 },
+        "openedByName": { "type": "string", "maxLength": 120 },
+        "closedByUid": { "type": "string", "maxLength": 128 },
+        "openingCash": { "type": "string", "maxLength": 24 },
+        "cashIn": { "type": "string", "maxLength": 24 },
+        "cashOut": { "type": "string", "maxLength": 24 },
+        "cashSales": { "type": "string", "maxLength": 24 },
+        "cardSales": { "type": "string", "maxLength": 24 },
+        "transferSales": { "type": "string", "maxLength": 24 },
+        "creditSales": { "type": "string", "maxLength": 24 },
+        "expectedCash": { "type": "string", "maxLength": 24 },
+        "actualCash": { "type": "string", "maxLength": 24 },
+        "cashDifference": { "type": "string", "maxLength": 24 },
+        "status": { "type": "string", "enum": ["open", "closed"] },
+        "openedAt": { "type": "string", "format": "date-time" },
+        "closedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tenantId", "registerId", "branchId", "openedByUid", "openingCash", "status", "openedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Product category",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "tenantId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 100 },
+        "code": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tenantId", "name", "createdAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Catalog product item supporting simple, variable, composite, bundle, service, and weighted items",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "tenantId": { "type": "string", "maxLength": 128 },
+        "sku": { "type": "string", "maxLength": 64 },
+        "barcode": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 180 },
+        "description": { "type": "string", "maxLength": 600 },
+        "categoryId": { "type": "string", "maxLength": 128 },
+        "categoryName": { "type": "string", "maxLength": 100 },
+        "brand": { "type": "string", "maxLength": 100 },
+        "supplierId": { "type": "string", "maxLength": 128 },
+        "productType": { "type": "string", "enum": ["simple", "variable", "composite", "bundle", "service", "weighted"] },
+        "unit": { "type": "string", "maxLength": 24 },
+        "purchasePrice": { "type": "string", "maxLength": 24 },
+        "sellingPrice": { "type": "string", "maxLength": 24 },
+        "wholesalePrice": { "type": "string", "maxLength": 24 },
+        "minSellingPrice": { "type": "string", "maxLength": 24 },
+        "taxRate": { "type": "string", "maxLength": 16 },
+        "discountRulePct": { "type": "string", "maxLength": 16 },
+        "variantLabel": { "type": "string", "maxLength": 100 },
+        "size": { "type": "string", "maxLength": 40 },
+        "color": { "type": "string", "maxLength": 40 },
+        "trackBatch": { "type": "boolean" },
+        "trackSerial": { "type": "boolean" },
+        "minStock": { "type": "number" },
+        "maxStock": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tenantId", "sku", "name", "productType", "unit", "purchasePrice", "sellingPrice", "taxRate", "status", "createdAt", "updatedAt"]
+    },
+    "InventoryBalance": {
+      "title": "InventoryBalance",
+      "description": "Current stock balance per product and warehouse",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "tenantId": { "type": "string", "maxLength": 128 },
+        "productId": { "type": "string", "maxLength": 128 },
+        "warehouseId": { "type": "string", "maxLength": 128 },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "quantity": { "type": "string", "maxLength": 24 },
+        "reservedQty": { "type": "string", "maxLength": 24 },
+        "batchNumber": { "type": "string", "maxLength": 64 },
+        "serialNumber": { "type": "string", "maxLength": 64 },
+        "expirationDate": { "type": "string", "maxLength": 32 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tenantId", "productId", "warehouseId", "branchId", "quantity", "reservedQty", "updatedAt"]
+    },
+    "InventoryMovement": {
+      "title": "InventoryMovement",
+      "description": "Immutable inventory ledger record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "tenantId": { "type": "string", "maxLength": 128 },
+        "referenceNumber": { "type": "string", "maxLength": 64 },
+        "productId": { "type": "string", "maxLength": 128 },
+        "productName": { "type": "string", "maxLength": 180 },
+        "sourceWarehouseId": { "type": "string", "maxLength": 128 },
+        "destinationWarehouseId": { "type": "string", "maxLength": 128 },
+        "movementType": { "type": "string", "enum": ["sale", "refund", "purchase_receive", "purchase_return", "adjustment", "transfer", "opening_stock", "reservation", "stock_count"] },
+        "quantityDelta": { "type": "string", "maxLength": 24 },
+        "balanceAfter": { "type": "string", "maxLength": 24 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "userName": { "type": "string", "maxLength": 120 },
+        "reason": { "type": "string", "maxLength": 240 },
+        "relatedTransactionId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tenantId", "referenceNumber", "productId", "movementType", "quantityDelta", "balanceAfter", "userId", "reason", "createdAt"]
+    },
+    "PriceHistory": {
+      "title": "PriceHistory",
+      "description": "Immutable log of product price updates",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "tenantId": { "type": "string", "maxLength": 128 },
+        "productId": { "type": "string", "maxLength": 128 },
+        "productName": { "type": "string", "maxLength": 180 },
+        "oldPurchasePrice": { "type": "string", "maxLength": 24 },
+        "newPurchasePrice": { "type": "string", "maxLength": 24 },
+        "oldSellingPrice": { "type": "string", "maxLength": 24 },
+        "newSellingPrice": { "type": "string", "maxLength": 24 },
+        "changedByUid": { "type": "string", "maxLength": 128 },
+        "changedByName": { "type": "string", "maxLength": 120 },
+        "reason": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tenantId", "productId", "oldSellingPrice", "newSellingPrice", "changedByUid", "createdAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Retail or wholesale customer profile",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "tenantId": { "type": "string", "maxLength": 128 },
+        "code": { "type": "string", "maxLength": 40 },
+        "name": { "type": "string", "maxLength": 140 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 254 },
+        "groupName": { "type": "string", "maxLength": 80 },
+        "loyaltyPoints": { "type": "number" },
+        "creditLimit": { "type": "string", "maxLength": 24 },
+        "outstandingBalance": { "type": "string", "maxLength": 24 },
+        "address": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tenantId", "code", "name", "loyaltyPoints", "creditLimit", "outstandingBalance", "createdAt"]
+    },
+    "Supplier": {
+      "title": "Supplier",
+      "description": "Vendor or supplier profile",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "tenantId": { "type": "string", "maxLength": 128 },
+        "code": { "type": "string", "maxLength": 40 },
+        "name": { "type": "string", "maxLength": 140 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 254 },
+        "taxId": { "type": "string", "maxLength": 64 },
+        "outstandingBalance": { "type": "string", "maxLength": 24 },
+        "address": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tenantId", "code", "name", "outstandingBalance", "createdAt"]
+    },
+    "Sale": {
+      "title": "Sale",
+      "description": "POS sale transaction and finalized invoice record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "tenantId": { "type": "string", "maxLength": 128 },
+        "invoiceNumber": { "type": "string", "maxLength": 64 },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "warehouseId": { "type": "string", "maxLength": 128 },
+        "registerId": { "type": "string", "maxLength": 128 },
+        "sessionId": { "type": "string", "maxLength": 128 },
+        "cashierUid": { "type": "string", "maxLength": 128 },
+        "cashierName": { "type": "string", "maxLength": 120 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 140 },
+        "status": { "type": "string", "enum": ["completed", "held", "cancelled", "refunded", "partial_refund"] },
+        "currency": { "type": "string", "enum": ["OMR", "DZD", "USD", "THB"] },
+        "subtotal": { "type": "string", "maxLength": 24 },
+        "discountTotal": { "type": "string", "maxLength": 24 },
+        "taxTotal": { "type": "string", "maxLength": 24 },
+        "grandTotal": { "type": "string", "maxLength": 24 },
+        "paidTotal": { "type": "string", "maxLength": 24 },
+        "changeDue": { "type": "string", "maxLength": 24 },
+        "costTotal": { "type": "string", "maxLength": 24 },
+        "items": { "type": "array" },
+        "payments": { "type": "array" },
+        "notes": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tenantId", "invoiceNumber", "branchId", "warehouseId", "cashierUid", "status", "currency", "grandTotal", "items", "payments", "createdAt", "updatedAt"]
+    },
+    "ReturnOrder": {
+      "title": "ReturnOrder",
+      "description": "Refund or exchange transaction linked to an original sale",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "tenantId": { "type": "string", "maxLength": 128 },
+        "returnNumber": { "type": "string", "maxLength": 64 },
+        "saleId": { "type": "string", "maxLength": 128 },
+        "invoiceNumber": { "type": "string", "maxLength": 64 },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "warehouseId": { "type": "string", "maxLength": 128 },
+        "processedByUid": { "type": "string", "maxLength": 128 },
+        "processedByName": { "type": "string", "maxLength": 120 },
+        "refundTotal": { "type": "string", "maxLength": 24 },
+        "refundMethod": { "type": "string", "enum": ["cash", "card", "bank_transfer", "store_credit"] },
+        "reason": { "type": "string", "maxLength": 240 },
+        "items": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tenantId", "returnNumber", "saleId", "branchId", "warehouseId", "processedByUid", "refundTotal", "refundMethod", "items", "createdAt"]
+    },
+    "PurchaseOrder": {
+      "title": "PurchaseOrder",
+      "description": "Supplier purchase order and receiving workflow",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "tenantId": { "type": "string", "maxLength": 128 },
+        "poNumber": { "type": "string", "maxLength": 64 },
+        "supplierId": { "type": "string", "maxLength": 128 },
+        "supplierName": { "type": "string", "maxLength": 140 },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "warehouseId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["ordered", "partial", "received", "returned"] },
+        "subtotal": { "type": "string", "maxLength": 24 },
+        "taxTotal": { "type": "string", "maxLength": 24 },
+        "grandTotal": { "type": "string", "maxLength": 24 },
+        "paidTotal": { "type": "string", "maxLength": 24 },
+        "items": { "type": "array" },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tenantId", "poNumber", "supplierId", "branchId", "warehouseId", "status", "grandTotal", "items", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Branch operating expense with approval status",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "tenantId": { "type": "string", "maxLength": 128 },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "category": { "type": "string", "maxLength": 80 },
+        "amount": { "type": "string", "maxLength": 24 },
+        "paymentMethod": { "type": "string", "enum": ["cash", "card", "bank_transfer"] },
+        "description": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "recordedByUid": { "type": "string", "maxLength": 128 },
+        "recordedByName": { "type": "string", "maxLength": 120 },
+        "approvedByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tenantId", "branchId", "category", "amount", "paymentMethod", "status", "recordedByUid", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable security and operations audit log",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "tenantId": { "type": "string", "maxLength": 128 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 254 },
+        "action": { "type": "string", "maxLength": 80 },
+        "entityType": { "type": "string", "maxLength": 64 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tenantId", "actorUid", "action", "entityType", "entityId", "createdAt"]
+    },
+    "BackupRecord": {
+      "title": "BackupRecord",
+      "description": "Database snapshot and backup history metadata",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "tenantId": { "type": "string", "maxLength": 128 },
+        "label": { "type": "string", "maxLength": 140 },
+        "recordCount": { "type": "number" },
+        "checksum": { "type": "string", "maxLength": 128 },
+        "retentionDays": { "type": "number" },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tenantId", "label", "recordCount", "checksum", "createdByUid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile document"
+    },
+    "/tenants/{tenantId}": {
+      "schema": { "$ref": "#/entities/Tenant" },
+      "description": "Multi-tenant company workspace"
+    },
+    "/tenants/{tenantId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/TenantMember" },
+      "description": "Company employee membership and RBAC permissions"
+    },
+    "/tenants/{tenantId}/branches/{branchId}": {
+      "schema": { "$ref": "#/entities/Branch" },
+      "description": "Company branches"
+    },
+    "/tenants/{tenantId}/warehouses/{warehouseId}": {
+      "schema": { "$ref": "#/entities/Warehouse" },
+      "description": "Company warehouses"
+    },
+    "/tenants/{tenantId}/registers/{registerId}": {
+      "schema": { "$ref": "#/entities/Register" },
+      "description": "POS registers"
+    },
+    "/tenants/{tenantId}/registerSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/RegisterSession" },
+      "description": "Cash register sessions"
+    },
+    "/tenants/{tenantId}/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Product categories"
+    },
+    "/tenants/{tenantId}/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Product catalog"
+    },
+    "/tenants/{tenantId}/priceHistory/{historyId}": {
+      "schema": { "$ref": "#/entities/PriceHistory" },
+      "description": "Immutable price change history"
+    },
+    "/tenants/{tenantId}/inventoryBalances/{balanceId}": {
+      "schema": { "$ref": "#/entities/InventoryBalance" },
+      "description": "Real-time warehouse stock balances"
+    },
+    "/tenants/{tenantId}/inventoryMovements/{movementId}": {
+      "schema": { "$ref": "#/entities/InventoryMovement" },
+      "description": "Immutable inventory ledger movements"
+    },
+    "/tenants/{tenantId}/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Customer directory"
+    },
+    "/tenants/{tenantId}/suppliers/{supplierId}": {
+      "schema": { "$ref": "#/entities/Supplier" },
+      "description": "Supplier directory"
+    },
+    "/tenants/{tenantId}/sales/{saleId}": {
+      "schema": { "$ref": "#/entities/Sale" },
+      "description": "POS sales and invoices"
+    },
+    "/tenants/{tenantId}/returns/{returnId}": {
+      "schema": { "$ref": "#/entities/ReturnOrder" },
+      "description": "Returns and refunds"
+    },
+    "/tenants/{tenantId}/purchases/{purchaseId}": {
+      "schema": { "$ref": "#/entities/PurchaseOrder" },
+      "description": "Purchase orders"
+    },
+    "/tenants/{tenantId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "Operating expenses"
+    },
+    "/tenants/{tenantId}/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable audit trail"
+    },
+    "/tenants/{tenantId}/backups/{backupId}": {
+      "schema": { "$ref": "#/entities/BackupRecord" },
+      "description": "Backup snapshots metadata"
+    }
+  }
+}

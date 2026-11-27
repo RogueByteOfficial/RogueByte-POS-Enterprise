@@ -1,0 +1,22 @@
+RogueByte POS — Third-Party Software & Attribution Notice
+Copyright © 2026 Roguebyte sido. All rights reserved.
+
+This commercial distribution incorporates open-source runtime libraries under
+their respective permissive licenses (MIT / Apache-2.0 / BSD):
+
+- React & React DOM (MIT License)
+- TypeScript & Vite (Apache-2.0 / MIT License)
+- Tailwind CSS (MIT License)
+- Express (MIT License)
+- Firebase Web SDK & Firebase Admin SDK (Apache-2.0 License)
+- Decimal.js (MIT License)
+- Recharts (MIT License)
+- SheetJS / xlsx (Apache-2.0 License)
+- qrcode (MIT License)
+- Lucide React (ISC License)
+- Vitest (MIT License)
+
+Developer: Roguebyte sido
+Official Website: https://roguebyte.online
+GitHub: https://github.com/RogueByteOfficial
+Support / Donations: https://ko-fi.com/roguebyte
